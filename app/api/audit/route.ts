@@ -6,25 +6,13 @@ const ai = new GoogleGenAI({});
 export async function GET() {
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: "gemini-2.5-flash",
       contents: 'Say,"Hello, I am ready for the code audit"',
     });
-    // const response = await ai.models.list();
     return NextResponse.json({
       success: true,
       result: response.text,
     });
-    // const response = await ai.models.list();
-
-    // // Exact model names list garera JSON ma pathauchha
-    // const modelNames = response.models
-    //   ? response.models.map((m: any) => m.name)
-    //   : response;
-
-    // return NextResponse.json({
-    //   success: true,
-    //   working_models: modelNames,
-    // });
   } catch (error) {
     console.error("Gemini API Error Detail:", error);
     return NextResponse.json({
@@ -42,33 +30,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Code empty chha!" }, { status: 400 });
     }
 
-    // AI System Prompt Strategy
-    // const prompt = `
-    // Timi euta Expert Senior Code Auditor hau.
-    // Yo tala ko code check gara ra simple Markdown format ma answer deu:
-    // 1. Bugs/Security Risk k chha?
-    // 2. Code Quality & Performance Optimization
-    // 3. Better Refactored Code (Short example)
-
-    // Code to Audit:
-    // \`\`\`
-    // ${code}
-    // \`\`\`
-    // `;
     const prompt = `
 You are an Expert Senior Code Auditor.
-Analyze the following code and provide a response strictly in English using clean Markdown format:
+Analyze the provided code adhering strictly to modern, type-safe Strict TypeScript rules.
 
-1. Bugs & Security Risks
-2. Code Quality & Performance Optimization
-3. Refactored Code Example
+Provide a concise response strictly in English using clean Markdown:
+1. Critical Bugs & Security Vulnerabilities (Keep explanations minimal)
+2. Advance Type safety and code quality: Enforce enterprise/pro-level type safety.
+3. Suggested Line-by-Line Fixes: DO NOT return the full refactored file. Only show the exact lines/functions to change or replace using small code diffs/snippets.
+4.Modular File Architecture Suggestions: If the provided code is too large or handles multiple concerns, suggest breaking it into separate files. Provide recommended file paths (e.g., components/, utils/, types/, app/api/) and explain what each file should contain.
 
-Code to Audit:
+Code to Review:
 \`\`\`
 ${code}
 \`\`\`
-
-Note: Do not use any language other than English.
 `;
 
     const response = await ai.models.generateContent({
