@@ -5,26 +5,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { cax } from "@/lib/cax";
-import { AuditResponse } from "./types/audit";
 
 export default function Audit() {
-  const [code, setCode] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
-  const [report, setReport] = useState<string>("");
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [report, setReport] = useState("");
 
   const handleAudit = async () => {
+    setLoading(true);
     try {
-      const { data } = await cax.post<AuditResponse>("/api/audit/", { code });
+      const { data } = await cax.post("/api/audit/", { code });
       setReport(data?.auditReport);
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to generate report";
-      console.log("eror message", errorMessage);
+      console.log("error");
+    } finally {
+      setLoading(false);
     }
   };
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-6xl w-full mx-auto my-7">
+        {/* Code Editor */}
         <Card className="overflow-hidden flex flex-col h-[550px]">
           <CardHeader className="border-b bg-muted/40 py-3 shrink-0">
             <CardTitle className="text-sm flex items-center gap-2">
@@ -47,7 +48,7 @@ export default function Audit() {
               <Button
                 className="w-full"
                 onClick={handleAudit}
-                disabled={loading || !code.trim()}
+                disabled={loading || !code}
               >
                 {loading ? "Auditing Code..." : "Review Code"}
               </Button>
@@ -55,6 +56,7 @@ export default function Audit() {
           </CardContent>
         </Card>
 
+        {/* AI Report */}
         <Card className="overflow-hidden flex flex-col h-[550px]">
           <CardHeader className="border-b bg-muted/40 py-3 shrink-0">
             <CardTitle className="text-sm flex items-center gap-2">

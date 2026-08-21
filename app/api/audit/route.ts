@@ -6,7 +6,7 @@ const ai = new GoogleGenAI({});
 export async function GET() {
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-3.6-flash",
+      model: "gemini-2.5-flash",
       contents: 'Say,"Hello, I am ready for the code audit"',
     });
     return NextResponse.json({
@@ -40,7 +40,7 @@ Provide a concise response strictly in English using clean Markdown:
 3. Suggested Line-by-Line Fixes: DO NOT return the full refactored file. Only show the exact lines/functions to change or replace using small code diffs/snippets.
 4.Modular File Architecture Suggestions: If the provided code is too large or handles multiple concerns, suggest breaking it into separate files. Provide recommended file paths (e.g., components/, utils/, types/, app/api/) and explain what each file should contain.
 
-Code to Audit:
+Code to Review:
 \`\`\`
 ${code}
 \`\`\`
